@@ -137,13 +137,23 @@ bool Board::movePlayer(Direction direction, Player& player){
 }
 
 void Board::resolveCombat(Entity& attacker, Entity& defender) {
-    defender.takeDamage(attacker.getDamage());
+    defender.takeDamage(attacker.getDamage()); // Поменять когда появится значение ловкости
 }
 
-bool Board::attack(Player& entity, Point targetPoint){
-    int range = entity.getRange();
-    if (range >= getPlayerPosition().distanceTo(targetPoint)){
-        
+bool Board::attack(Player& player, Point targetPoint) {
+    if (getPlayerPosition().distanceTo(targetPoint) > player.getRange()) {
+        return false;
     }
 
+    auto enemyIt = enemiesPosition_.find(targetPoint);
+    if (enemyIt == enemiesPosition_.end()) {
+        return false;
+    }
+
+    resolveCombat(player, enemyIt->second);
+
+    if (enemyIt->second.isDead()) {
+        enemiesPosition_.erase(enemyIt);
+    }
+    return true;
 }

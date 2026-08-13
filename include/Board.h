@@ -28,7 +28,7 @@ public:
     bool movePlayer(Direction direction, Player& player);
     bool moveEnemy(Point enemyPosition, Direction direction, Player& player);
 
-    bool attack(Player& Player, Point targetPoint);
+    bool attack(Player& player, Point targetPoint);
 
 private:
     std::vector<std::vector<Cell>> board_;
