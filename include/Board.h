@@ -36,7 +36,8 @@ private:
     std::map<Point, Enemy> enemiesPosition_;
     int width_;
     int height_;
-
+    void spawnPlayer();
+    bool allPassableCellsReachable() const;
     void generateImpassableCells();
     void resolveCombat(Entity& attacker ,Entity& defender);
 };
