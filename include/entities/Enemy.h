@@ -1,7 +1,7 @@
 #pragma once
-#include "Entity.h"
-#include "Point.h"
-#include "Direction.h"
+#include "entities/Entity.h"
+#include "world/Point.h"
+#include "core/Direction.h"
 
 enum class Status {
     PATROL,

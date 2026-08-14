@@ -1,10 +1,11 @@
-#include "Board.h"
+#include "world/Board.h"
 #include <utility>
 #include <queue>
 
 
 Board::Board(int width, int height){
-    if (width < 10 || width > 25 || height < 10 || height > 25) 
+    if (width < kMinBoardSize || width > kMaxBoardSize || 
+        height < kMinBoardSize || height > kMaxBoardSize) 
         throw std::invalid_argument("Error: The board size must be between 10x10 and 25x25.");
     width_ = width; height_ = height;
     board_.resize(height_, std::vector<Cell>(width_, Cell()));
@@ -73,12 +74,40 @@ bool Board::isWithinBounds(Point position) const {
 }
 
 
+void Board::generateImpassableCells() {
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<int> dist(1, 100);
+
+    for (int attempt = 0; attempt < kMaxGenerationAttempts; ++attempt) {
+        board_.assign(height_, std::vector<Cell>(width_, Cell()));
+
+        for (int y = 0; y < height_; ++y) {
+            for (int x = 0; x < width_; ++x) {
+                Point current{x, y};
+                if (playerPosition_.distanceTo(current) <= kPlayerSafeRadius) {
+                    continue;
+                }
+                if (dist(gen) < kImpassableChancePercent) {
+                    board_[y][x] = Cell(TypeCell::IMPASSABLE);
+                }
+            }
+        }
+
+        if (allPassableCellsReachable()) {
+            return;
+        }
+    }
+}
+
+
 bool Board::isBlockedForMovement(Point position) const {
     if (!isWithinBounds(position)) return true;
     if (board_[position.y][position.x].isImpassable()) return true;
     if (buildingPosition_.find(position) != buildingPosition_.end()) return true;
     return false;
 }
+
 
 bool Board::spawnEnemy(Point position, Enemy enemy) {
     if (!canSpawnAt(position)) return false;
@@ -124,35 +153,6 @@ bool Board::tickBuildingAt(Point buildingPosition) {
         }
     }
     return true;
-}
-
-
-void Board::generateImpassableCells() {
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<int> dist(1, 100);
-    const int impassableChance = 15;
-    const int maxAttempts = 10;
-
-    for (int attempt = 0; attempt < maxAttempts; ++attempt) {
-        board_.assign(height_, std::vector<Cell>(width_, Cell()));
-
-        for (int y = 0; y < height_; ++y) {
-            for (int x = 0; x < width_; ++x) {
-                Point current{x, y};
-                if (playerPosition_.distanceTo(current) <= 1) {
-                    continue;
-                }
-                if (dist(gen) < impassableChance) {
-                    board_[y][x] = Cell(TypeCell::IMPASSABLE);
-                }
-            }
-        }
-
-        if (allPassableCellsReachable()) {
-            return;
-        }
-    }
 }
 
 

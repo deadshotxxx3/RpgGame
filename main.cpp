@@ -1,7 +1,7 @@
-#include "Board.h"
-#include "Player.h"
-#include "Enemy.h"
-#include "EnemyBuilding.h"
+#include "world/Board.h"
+#include "entities/Player.h"
+#include "entities/Enemy.h"
+#include "entities/EnemyBuilding.h"
 #include <iostream>
 #include <limits>
 

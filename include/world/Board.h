@@ -1,17 +1,16 @@
 #pragma once
 
-#include "Enemy.h"
-#include "EnemyBuilding.h"
-#include "Cell.h"
-#include "Point.h"
-#include "Direction.h"
-#include "Player.h"
+#include "entities/Enemy.h"
+#include "entities/EnemyBuilding.h"
+#include "world/Cell.h"
+#include "world/Point.h"
+#include "core/Direction.h"
+#include "entities/Player.h"
 #include <random>
 #include <vector>
 #include <map>
 #include <stdexcept>
 
-static constexpr int kMinEnemySpawnDistance = 3;
 
 class Board{
 public:
@@ -56,5 +55,11 @@ private:
     bool allPassableCellsReachable() const;
     void generateImpassableCells();
     void resolveCombat(Entity& attacker ,Entity& defender);
+
+    static constexpr int kMinBoardSize = 10;
+    static constexpr int kMaxBoardSize = 25;
+    static constexpr int kImpassableChancePercent = 15;
+    static constexpr int kMinEnemySpawnDistance = 3;
+    static constexpr int kMaxGenerationAttempts = 10;
 };
 

@@ -1,4 +1,4 @@
-#include "EnemyBuilding.h"
+#include "entities/EnemyBuilding.h"
 
 bool EnemyBuilding::tick() {
     counter_++;

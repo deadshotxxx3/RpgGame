@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Direction.h"
+#include "core/Direction.h"
 
 struct Point
 {

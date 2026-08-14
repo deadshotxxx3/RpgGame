@@ -1,4 +1,4 @@
-#include "Entity.h"
+#include "entities/Entity.h"
 #include <algorithm>
 
 Entity::Entity(int hp, int damage) : hp_(hp), damage_(damage),

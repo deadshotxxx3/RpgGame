@@ -1,4 +1,4 @@
-#include "Enemy.h"
+#include "entities/Enemy.h"
 #include <random>
 
 void Enemy::takeDamage(int damage) {
