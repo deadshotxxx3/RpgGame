@@ -2,6 +2,7 @@
 #include <utility>
 #include <queue>
 
+
 Board::Board(int width, int height){
     if (width < 10 || width > 25 || height < 10 || height > 25) 
         throw std::invalid_argument("Error: The board size must be between 10x10 and 25x25.");
@@ -11,19 +12,24 @@ Board::Board(int width, int height){
     generateImpassableCells();
 }
 
+
 Board::Board(const Board& other) 
     : board_(other.board_),
       playerPosition_(other.playerPosition_),
       enemiesPosition_(other.enemiesPosition_),
+      buildingPosition_(other.buildingPosition_),
       width_(other.width_),
       height_(other.height_) {}
+
 
 Board::Board(Board&& other) noexcept
     : board_(std::move(other.board_)),
       playerPosition_(std::move(other.playerPosition_)),
       enemiesPosition_(std::move(other.enemiesPosition_)),
+      buildingPosition_(std::move(other.buildingPosition_)),
       width_(std::exchange(other.width_, 0)),
       height_(std::exchange(other.height_, 0)) {}
+
 
 Board& Board::operator=(const Board& other) {
     if (this != &other) {
@@ -32,20 +38,25 @@ Board& Board::operator=(const Board& other) {
         enemiesPosition_ = other.enemiesPosition_;
         width_ = other.width_;
         height_ = other.height_;
+        buildingPosition_ = other.buildingPosition_;
     }
     return *this;
 }
+
 
 Board& Board::operator=(Board&& other) noexcept {
     if (this != &other) {
         board_ = std::move(other.board_);
         playerPosition_ = std::move(other.playerPosition_);
         enemiesPosition_ = std::move(other.enemiesPosition_);
+        buildingPosition_ = std::move(other.buildingPosition_);
         width_ = std::exchange(other.width_, 0);
         height_ = std::exchange(other.height_, 0);
+
     }
     return *this;
 }
+
 
 void Board::spawnPlayer() {
     std::random_device rd;
@@ -54,6 +65,67 @@ void Board::spawnPlayer() {
     std::uniform_int_distribution<int> distY(0, height_ - 1);
     playerPosition_ = Point{distX(gen), distY(gen)};
 }
+
+
+bool Board::isWithinBounds(Point position) const {
+    return position.x >= 0 && position.x < width_ &&
+           position.y >= 0 && position.y < height_;
+}
+
+
+bool Board::isBlockedForMovement(Point position) const {
+    if (!isWithinBounds(position)) return true;
+    if (board_[position.y][position.x].isImpassable()) return true;
+    if (buildingPosition_.find(position) != buildingPosition_.end()) return true;
+    return false;
+}
+
+bool Board::spawnEnemy(Point position, Enemy enemy) {
+    if (!canSpawnAt(position)) return false;
+    enemiesPosition_.emplace(position, std::move(enemy));
+    return true;
+}
+
+
+bool Board::canSpawnAt(Point position) const {
+    if (!isWithinBounds(position)) return false;
+    if (board_[position.y][position.x].isImpassable()) return false;
+    if (playerPosition_.distanceTo(position) < kMinEnemySpawnDistance) return false;
+    if (enemiesPosition_.find(position) != enemiesPosition_.end()) return false;
+    if (buildingPosition_.find(position) != buildingPosition_.end()) return false;
+    return true;
+}
+
+
+bool Board::spawnBuilding(Point position, EnemyBuilding building) {
+    if (!canSpawnAt(position)) return false;
+    buildingPosition_.emplace(position, std::move(building));
+    return true;
+}
+
+
+bool Board::tickBuildingAt(Point buildingPosition) {
+    auto it = buildingPosition_.find(buildingPosition);
+    if (it == buildingPosition_.end()) return false;
+
+    if (!it->second.tick()) return false;
+
+    int spawnCount = it->second.getEnemiesToSpawnCount();
+    const Direction allDirections[] = {
+        Direction::UP, Direction::DOWN, Direction::LEFT, Direction::RIGHT
+    };
+
+    int spawned = 0;
+    for (Direction direction : allDirections) {
+        if (spawned >= spawnCount) break;
+        Point candidate = buildingPosition.movedBy(direction);
+        if (spawnEnemy(candidate, Enemy(10, 3))) {
+            ++spawned;
+        }
+    }
+    return true;
+}
+
 
 void Board::generateImpassableCells() {
     std::random_device rd;
@@ -82,6 +154,7 @@ void Board::generateImpassableCells() {
         }
     }
 }
+
 
 bool Board::allPassableCellsReachable() const {
     int passableCount = 0;
@@ -117,6 +190,7 @@ bool Board::allPassableCellsReachable() const {
     return visitedCount == passableCount;
 }
 
+
 std::vector<Point> Board::getEnemiesPosition() const {
     std::vector<Point> position;
     for (const auto& pair : enemiesPosition_) {
@@ -125,20 +199,69 @@ std::vector<Point> Board::getEnemiesPosition() const {
     return position;
 }
 
+
+std::vector<Point> Board::getBuildingPosition() const {
+    std::vector<Point> position;
+    for (const auto& pair : buildingPosition_) {
+        position.push_back(pair.first);
+    }
+    return position;
+}
+
+
+int Board::getEnemyHp(Point position) const {
+    auto it = enemiesPosition_.find(position);
+    if (it == enemiesPosition_.end()) {
+        throw std::invalid_argument("No enemy at the given position.");
+    }
+    return it->second.getHp();
+}
+
+
 bool Board::movePlayer(Direction direction, Player& player){
+    if (player.isSlowed()) return false;
     Point newPoint = playerPosition_.movedBy(direction);
-    if (newPoint.x < 0 || newPoint.x >= width_ || newPoint.y < 0 || newPoint.y >= height_) 
-        return false;
-    if (board_[newPoint.y][newPoint.x].isImpassable())
-        return false;
+    if (isBlockedForMovement(newPoint)) return false;
+    if (enemiesPosition_.find(newPoint) != enemiesPosition_.end()) return false;
 
     playerPosition_ = newPoint;
+    if (board_[newPoint.y][newPoint.x].isSlowing()) player.applySlow();
     return true;
 }
+
+
+bool Board::moveEnemy(Point enemyPosition, Direction direction, Player& player){
+    auto it = enemiesPosition_.find(enemyPosition);
+    if (it == enemiesPosition_.end()) return false;
+
+    Point newPoint = enemyPosition.movedBy(direction);
+    if (isBlockedForMovement(newPoint)) return false;
+    if (newPoint == getPlayerPosition()){
+        resolveCombat(it->second, player);
+        return false;
+    }
+    if (enemiesPosition_.find(newPoint) != enemiesPosition_.end()) return false;
+
+    auto nh = enemiesPosition_.extract(it);
+    nh.key() = newPoint;
+    enemiesPosition_.insert(std::move(nh));
+    return true;
+}
+
+
+bool Board::moveEnemyAI(Point enemyPosition, Player& player) {
+    auto it = enemiesPosition_.find(enemyPosition);
+    if (it == enemiesPosition_.end()) return false;
+
+    Direction direction = it->second.decideMove(enemyPosition, playerPosition_);
+    return moveEnemy(enemyPosition, direction, player);
+}
+
 
 void Board::resolveCombat(Entity& attacker, Entity& defender) {
     defender.takeDamage(attacker.getDamage()); // Поменять когда появится значение ловкости
 }
+
 
 bool Board::attack(Player& player, Point targetPoint) {
     if (getPlayerPosition().distanceTo(targetPoint) > player.getRange()) {

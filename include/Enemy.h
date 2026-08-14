@@ -1,17 +1,24 @@
 #pragma once
-
 #include "Entity.h"
+#include "Point.h"
+#include "Direction.h"
 
 enum class Status {
     PATROL,
     CHASE,
 };
 
-
-class Enemy : public Entity{
+class Enemy : public Entity {
 public:
     Enemy(int hp, int damage): Entity(hp, damage), combatState_(Status::PATROL) {}
     void takeDamage(int damage) override;
+    Direction decideMove(Point selfPosition, Point playerPosition);
+
 private:
     Status combatState_;
+    int chaseRadius_ = 4;
+
+    void updateState(Point selfPosition, Point playerPosition);
+    Direction moveTowardPlayer(Point selfPosition, Point playerPosition) const;
+    Direction randomDirection() const;
 };

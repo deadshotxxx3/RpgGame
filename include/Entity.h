@@ -13,5 +13,4 @@ protected:
     int hp_;
     int damage_;
     int rangeMelee_;
-    int agility;
 };

@@ -9,7 +9,7 @@ void Player::switchCombatMode(){
 
 int Player::getDamage() const {
     if (combatMode_ == CombatMode::MELEE) return damage_;
-    return damageRange_;
+    return rangedDamage_;
 }
 
 
@@ -20,5 +20,9 @@ void Player::takeDamage(int damage) {
 
 int Player::getRange() const {
     if (combatMode_ == CombatMode::MELEE) return rangeMelee_;
-    else return rangeRange_;
+    else return rangedAttackRange_;
+}
+
+void Player::advanceTurn(){
+    isSlowed_ = false;
 }

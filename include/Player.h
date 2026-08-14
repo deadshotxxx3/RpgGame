@@ -6,19 +6,28 @@ enum class CombatMode { MELEE, RANGED };
 
 class Player : public Entity{
 public:
-    Player(int hp, int damage): Entity(hp, damage) {}
+    Player(int hp, int damage)
+    : Entity(hp, damage), 
+      combatMode_(CombatMode::MELEE),
+      rangedDamage_(1),
+      defense_(0),
+      isSlowed_(false) {}
     int getDamage() const override;
     void switchCombatMode();
     void takeDamage(int damage) override;
     int getRange() const override;
+    void applySlow() {isSlowed_ = true; }
+    bool isSlowed() const {return isSlowed_;}
+    void advanceTurn();
 
 
 
 private:
     CombatMode combatMode_;
-    int damageRange_;
-    int rangeRange_ = 6;
+    int rangedDamage_;
+    int rangedAttackRange_ = 6;
     int defense_;
+    bool isSlowed_;
     int level_ = 0;
     int point_ = 0;
     // Inventory 
