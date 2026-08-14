@@ -61,5 +61,6 @@ private:
     static constexpr int kImpassableChancePercent = 15;
     static constexpr int kMinEnemySpawnDistance = 3;
     static constexpr int kMaxGenerationAttempts = 10;
+    static constexpr int kPlayerSafeRadius = 1;
 };
 
