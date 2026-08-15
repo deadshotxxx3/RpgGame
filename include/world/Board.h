@@ -42,6 +42,13 @@ public:
     bool tickBuildingAt(Point buildingPosition);
 
 private:
+    static constexpr int kMinBoardSize = 10;
+    static constexpr int kMaxBoardSize = 25;
+    static constexpr int kImpassableChancePercent = 15;
+    static constexpr int kMinEnemySpawnDistance = 3;
+    static constexpr int kMaxGenerationAttempts = 10;
+    static constexpr int kPlayerSafeRadius = 1;
+
     std::vector<std::vector<Cell>> board_;
     Point playerPosition_;
     std::map<Point, Enemy> enemiesPosition_;
@@ -56,11 +63,5 @@ private:
     void generateImpassableCells();
     void resolveCombat(Entity& attacker ,Entity& defender);
 
-    static constexpr int kMinBoardSize = 10;
-    static constexpr int kMaxBoardSize = 25;
-    static constexpr int kImpassableChancePercent = 15;
-    static constexpr int kMinEnemySpawnDistance = 3;
-    static constexpr int kMaxGenerationAttempts = 10;
-    static constexpr int kPlayerSafeRadius = 1;
 };
 

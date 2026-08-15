@@ -10,7 +10,7 @@ enum class Status {
 
 class Enemy : public Entity {
 public:
-    Enemy(int hp, int damage): Entity(hp, damage), combatState_(Status::PATROL) {}
+    Enemy(int hp, int damage, int agility): Entity(hp, damage,agility), combatState_(Status::PATROL) {}
     void takeDamage(int damage) override;
     Direction decideMove(Point selfPosition, Point playerPosition);
 

@@ -6,8 +6,8 @@ enum class CombatMode { MELEE, RANGED };
 
 class Player : public Entity{
 public:
-    Player(int hp, int damage)
-    : Entity(hp, damage), 
+    Player(int hp, int damage, int agility)
+    : Entity(hp, damage,agility), 
       combatMode_(CombatMode::MELEE),
       rangedDamage_(1),
       defense_(0),

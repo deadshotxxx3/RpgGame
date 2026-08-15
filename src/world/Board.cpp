@@ -148,7 +148,7 @@ bool Board::tickBuildingAt(Point buildingPosition) {
     for (Direction direction : allDirections) {
         if (spawned >= spawnCount) break;
         Point candidate = buildingPosition.movedBy(direction);
-        if (spawnEnemy(candidate, Enemy(10, 3))) {
+        if (spawnEnemy(candidate, it->second.createEnemy())) {
             ++spawned;
         }
     }
@@ -259,9 +259,8 @@ bool Board::moveEnemyAI(Point enemyPosition, Player& player) {
 
 
 void Board::resolveCombat(Entity& attacker, Entity& defender) {
-    defender.takeDamage(attacker.getDamage()); // Поменять когда появится значение ловкости
+    if (!defender.dodges()) defender.takeDamage(attacker.getDamage());
 }
-
 
 bool Board::attack(Player& player, Point targetPoint) {
     if (getPlayerPosition().distanceTo(targetPoint) > player.getRange()) {
@@ -269,14 +268,22 @@ bool Board::attack(Player& player, Point targetPoint) {
     }
 
     auto enemyIt = enemiesPosition_.find(targetPoint);
-    if (enemyIt == enemiesPosition_.end()) {
-        return false;
+    if (enemyIt != enemiesPosition_.end()) {
+        resolveCombat(player, enemyIt->second);
+        if (enemyIt->second.isDead()) {
+            enemiesPosition_.erase(enemyIt);
+        }
+        return true;
     }
 
-    resolveCombat(player, enemyIt->second);
-
-    if (enemyIt->second.isDead()) {
-        enemiesPosition_.erase(enemyIt);
+    auto buildIt = buildingPosition_.find(targetPoint);
+    if (buildIt != buildingPosition_.end()) {
+        buildIt->second.takeDamage(player.getDamage());
+        if (buildIt->second.isDead()) {
+            buildingPosition_.erase(buildIt);
+        }
+        return true;
     }
-    return true;
+
+    return false;
 }
