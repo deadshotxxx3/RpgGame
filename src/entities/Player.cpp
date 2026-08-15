@@ -1,15 +1,16 @@
 #include "entities/Player.h"
 #include <algorithm>
-
+#include <random>
 
 void Player::switchCombatMode(){
     if (combatMode_ == CombatMode::MELEE) combatMode_ = CombatMode::RANGED;
     else combatMode_ = CombatMode::MELEE;
 }
 
+
 int Player::getDamage() const {
-    if (combatMode_ == CombatMode::MELEE) return damage_;
-    return rangedDamage_;
+    int baseDamage = (combatMode_ == CombatMode::MELEE) ? damage_ : rangedDamage_;
+    return applyCritical(baseDamage);
 }
 
 

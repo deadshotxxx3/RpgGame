@@ -15,5 +15,5 @@ void EnemyBuilding::takeDamage(int damage) {
 }
 
 Enemy EnemyBuilding::createEnemy() const {
-    return Enemy(enemyHp_, enemyDamage_, enemyAgility_);
+    return Enemy(enemyHp_, enemyDamage_, enemyAgility_, enemyLucky_);
 }

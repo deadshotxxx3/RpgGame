@@ -4,14 +4,16 @@
 class EnemyBuilding {
 public:
     EnemyBuilding(int cntEnemiesSpawn, int spawnInterval, int hp,
-                  int enemyHp, int enemyDamage, int enemyAgility)
+                  int enemyHp, int enemyDamage, int enemyAgility,
+                  int enemyLucky)
         : hpBuild_(hp),
           cntEnemiesSpawn_(cntEnemiesSpawn),
           spawnInterval_(spawnInterval),
           counter_(0),
           enemyHp_(enemyHp),
           enemyDamage_(enemyDamage),
-          enemyAgility_(enemyAgility) {}
+          enemyAgility_(enemyAgility),
+          enemyLucky_(enemyLucky) {}
 
     void takeDamage(int damage);
     bool isDead() const {return hpBuild_ <= 0; }
@@ -27,4 +29,5 @@ private:
     int enemyHp_;
     int enemyDamage_;
     int enemyAgility_;
+    int enemyLucky_;
 };
