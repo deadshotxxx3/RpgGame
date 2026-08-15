@@ -1,13 +1,20 @@
 #include "entities/Entity.h"
 #include <algorithm>
 #include <random>
+#include <stdexcept>
 
 Entity::Entity(int hp, int damage, int agility, int lucky)
     : hp_(hp), 
       damage_(damage),
       agility_(agility),
       lucky_(lucky),
-      rangeMelee_(1) {}
+      rangeMelee_(1) {
+    if (hp <= 0) throw std::invalid_argument("Entity: hp must be > 0");
+    if (damage <= 0) throw std::invalid_argument("Entity: damage must be > 0");
+    if (agility < 0) throw std::invalid_argument("Entity: agility must be >= 0");
+    if (lucky < 0) throw std::invalid_argument("Entity: lucky must be >= 0");
+}
+
 
 int Entity::applyCritical(int baseDamage) const {
     int totalCritChance = kBaseCritChance + static_cast<int>(kCritChanceMultiplier * lucky_);

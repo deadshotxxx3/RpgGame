@@ -32,7 +32,7 @@ void spawnInitialEnemiesAndBuildings(Board& board) {
     int attempts = 0;
     while (enemiesSpawned < 4 && attempts < 200) {
         Point candidate{distX(gen), distY(gen)};
-        if (board.spawnEnemy(candidate, Enemy(10, 3, 5))) {
+        if (board.spawnEnemy(candidate, Enemy(10, 3, 5, 5))) {
             ++enemiesSpawned;
         }
         ++attempts;
@@ -41,7 +41,7 @@ void spawnInitialEnemiesAndBuildings(Board& board) {
     attempts = 0;
     while (attempts < 200) {
         Point candidate{distX(gen), distY(gen)};
-        if (board.spawnBuilding(candidate, EnemyBuilding(1, 5, 15, 8, 2, 0))) {
+        if (board.spawnBuilding(candidate, EnemyBuilding(1, 5, 15, 8, 2, 0, 0))) {
             break;
         }
         ++attempts;
@@ -59,7 +59,8 @@ void printHelp() {
 
 int main() {
     Board board(12, 12);
-    Player player(20, 5, 5);
+    // hp=20, damage=5, agility=5, lucky=5
+    Player player(20, 5, 5, 5);
 
     spawnInitialEnemiesAndBuildings(board);
 
