@@ -1,0 +1,9 @@
+#ifndef ROBOT_GAME_ENTITIES_TYPE_ROBOT_HPP_
+#define ROBOT_GAME_ENTITIES_TYPE_ROBOT_HPP_
+
+enum class TypeRobot {
+	FRIENDLY,
+	HOSTILE
+};
+
+#endif

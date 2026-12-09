@@ -1,0 +1,15 @@
+# Управление: команда клавиша
+# На каждую команду ровно одна клавиша, одна клавиша - одна команда.
+move_up w
+move_down s
+move_left a
+move_right d
+confirm f
+cancel c
+ability q
+item i
+end_turn e
+switch_view v
+save k
+load l
+menu m

@@ -1,0 +1,10 @@
+#ifndef ROBOT_GAME_ITEMS_ITEM_TYPE_HPP_
+#define ROBOT_GAME_ITEMS_ITEM_TYPE_HPP_
+
+enum class ItemType {
+	HEALTH_KIT,
+	ENERGY_CELL,
+	ATTACK_BOOST
+};
+
+#endif
