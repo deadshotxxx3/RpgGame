@@ -1,0 +1,20 @@
+# Вид клеток: режим объект символ цвет
+# Режимы: all standard enemies impassable statuses
+# Объекты: player ally enemy factory floor medium_floor hard_floor status_cell wall known_wall unknown
+# Цвета: none red green yellow blue purple cyan white gray
+#        red_bg green_bg yellow_bg blue_bg purple_bg cyan_bg gray_bg
+# Символ: один знак или слово space
+all player @ green
+all ally A green
+all enemy E red
+all factory F cyan
+all floor . none
+all medium_floor . yellow
+all hard_floor . purple
+all status_cell . blue_bg
+all wall # white
+all known_wall # gray
+all unknown space none
+enemies enemy E red_bg
+enemies factory F red_bg
+impassable wall # gray_bg

@@ -1,0 +1,9 @@
+#ifndef ROBOT_GAME_WORLD_TYPE_CELL_HPP_
+#define ROBOT_GAME_WORLD_TYPE_CELL_HPP_
+
+enum class TypeCell {
+	PASSABLE,
+	IMPASSABLE
+};
+
+#endif

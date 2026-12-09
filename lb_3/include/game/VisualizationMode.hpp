@@ -1,0 +1,13 @@
+#ifndef ROBOT_GAME_GAME_VISUALIZATION_MODE_HPP_
+#define ROBOT_GAME_GAME_VISUALIZATION_MODE_HPP_
+
+enum class VisualizationMode {
+	STANDARD,
+	HIGHLIGHT_ENEMIES,
+	HIGHLIGHT_IMPASSABLE,
+	HIGHLIGHT_STATUS_CELLS
+};
+
+constexpr int kVisualizationModesCount = 4;
+
+#endif
